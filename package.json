@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --require ./tests/register-typescript.cjs --test features/events/__tests__/usecases.test.cjs"
+    "test": "node --require ./tests/register-typescript.cjs --test core/tests/auth.test.cjs features/Account/tests/accountRoutes.test.cjs features/events/tests/usecases.test.cjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
