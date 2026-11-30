@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react"
 import Link from "next/link"
 
 import { useAccount } from "@/features/Account/presentation/contexts/AccountContext"
+import { getAuthErrorMessage } from "@/features/Account/presentation/util/authErrors"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -13,6 +14,7 @@ import {
   CardContent,
   CardHeader,
 } from "@/components/ui/card"
+
 
 export default function LoginPage() {
   const { login, logout, user, isLoading } = useAccount()
@@ -53,11 +55,7 @@ export default function LoginPage() {
 
       setMessage("Login successful.")
     } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? `Could not login: ${submitError.message}`
-          : "Could not login. Please try again."
-      )
+        setError(getAuthErrorMessage(submitError))
     }
   }
 

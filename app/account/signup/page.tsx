@@ -1,6 +1,7 @@
 'use client'
 import { type FormEvent, useState } from "react"
 import { useAccount } from "@/features/Account/presentation/contexts/AccountContext"
+import { getAuthErrorMessage } from "@/features/Account/presentation/util/authErrors"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
@@ -44,11 +45,7 @@ export default function LoginPage() {
 
             window.location.assign('/events')
          } catch (submitError) {
-            setError(
-                submitError instanceof Error
-                    ? `Could not signup: ${submitError.message}`
-                    : `Could not signup. Please try again.`
-            )
+            setError(getAuthErrorMessage(submitError))
          }
     } 
 
