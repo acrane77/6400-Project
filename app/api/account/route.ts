@@ -16,12 +16,62 @@ export async function POST(request: Request): Promise<Response> {
 			await adminAuth.setCustomUserClaims(auth.uid, { ...record.customClaims, role })
 		}
 
-		const username = typeof input?.username === 'string' && input.username.trim() ? input.username.trim() : record.displayName ?? ''
+		const username = (typeof input?.username === 'string' ? input.username : record.displayName ?? '').trim()
 		const email = record.email ?? ''
-		await adminDb.collection('users').doc(auth.uid).set({ username, email }, { merge: true })
+
+        if (!username || username.length > 80) {
+            return Response.json(
+                { success: false, error: 'Invalid username.' },
+                { status: 400 }
+            )
+        }
+
+        const key = 'u_' + Buffer.from(
+            username.toLowerCase()
+        ).toString('base64url')
+
+        const usernameRef = adminDb.collection('usernames').doc(key)
+        const userRef = adminDb.collection('users').doc(auth.uid)
+        const outcome = await adminDb.runTransaction(async (transaction) => {
+            const existingUsername = await transaction.get(usernameRef)
+            const existingUser = await transaction.get(userRef)
+
+            if (
+                existingUser.exists &&
+                existingUser.data()?.username !== username
+            ) {
+                return 'immutable'
+            }
+
+            if (
+                existingUsername.exists &&
+                existingUsername.data()?.uid !== auth.uid
+            ) {
+                return 'taken'
+            }
+
+            transaction.set(usernameRef, { uid: auth.uid })
+            transaction.set(userRef, { username, email }, { merge: true })
+
+            return 'success'
+        })
+
+        if (outcome !== 'success') {
+            return Response.json(
+                {
+                    success: false,
+                    error: outcome === 'taken'
+                        ? 'Username is already taken.'
+                        : 'Username cannot be changed.'
+                },
+                { status: 409 }
+            )
+        }
+
 		return Response.json({ success: true, body: { id: auth.uid, username, email, role } }, { status: 200 })
 	}
 	catch (error) {
+        console.error("Account registration failed:", error)
 		return Response.json({ success: false, error: (error as Error).message }, { status: 500 })
 	}
 }

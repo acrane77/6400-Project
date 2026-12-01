@@ -1,19 +1,24 @@
+'use client'
+
 import Link from 'next/link'
-import { getPosterSummaries } from '@/features/analytics/data/sampleAnalytics'
+import { useAnalytics } from '@/features/analytics/presentation/api/posterApi'
 import { StatTile } from '@/features/analytics/presentation/components/StatTile'
 import { Sparkline } from '@/features/analytics/presentation/components/Sparkline'
+import { PosterSummary } from '@/features/analytics/data/models/posterAnalytics'
 import { formatCount, formatPercent, formatShortDate } from '@/features/analytics/presentation/format'
 
-export default async function AnalyticsHomePage() {
-  const posters = await getPosterSummaries()
-  const totalScans = posters.reduce((sum, p) => sum + p.totals.scans, 0)
-  const totalSignups = posters.reduce((sum, p) => sum + p.totals.signups, 0)
-  const bestPoster = posters.reduce<(typeof posters)[number] | null>(
-    (best, p) => (!best || p.totals.conversion > best.totals.conversion ? p : best),
-    null,
-  )
+export default function AnalyticsHomePage() {
+	const { data: posters, error } = useAnalytics<PosterSummary[]>()
+	if (error) return <p className="p-6 text-destructive">{error}</p>
+	if (!posters) return <p className="p-6">Loading analytics...</p>
 
-  return (
+	const totalScans = posters.reduce((sum, p) => sum + p.totals.scans, 0)
+	const totalSignups = posters.reduce((sum, p) => sum + p.totals.signups, 0)
+	const bestPoster = posters.reduce<(typeof posters)[number] | null>((best, p) => (!best || p.totals.conversion > best.totals.conversion ? p : best),
+    null,
+	)
+
+	return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">Poster analytics</h1>

@@ -34,7 +34,7 @@ export async function getMyEventsAPI() : Promise<{events: EventItem[] | undefine
     
     const response = await APIFetch("GET", "/api/events/my-events", {});
     if (!response.ok) {
-        console.error('My events were not loaded');
+        console.error('My events were not loaded:', response.status, await response.text());
         return {events: [], success: false}
     } else {
         const res = await response.json();
