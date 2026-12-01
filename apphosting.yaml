@@ -16,5 +16,7 @@ env:
     value: "1487993062905:web:a0e6f7b1d3587e81777928"
   - variable: FIREBASE_CLIENT_EMAIL
     value: firebase-adminsdk-fbsvc@ece-6400-project.iam.gserviceaccount.com
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: "https://event-planner--ece-6400-project.us-central1.hosted.app"
   - variable: FIREBASE_PRIVATE_KEY
     secret: FIREBASE_PRIVATE_KEY
