@@ -5,7 +5,7 @@
 			"queryScope" : "COLLECTION",
 			"fields": [
 				{ "fieldPath": "ownerId", "order": "ASCENDING" },
-				{ "fieldPath": "ownerId", "order": "Ascending"}
+				{ "fieldPath": "ownerId", "order": "ASCENDING"}
 			]
 		}
 	],

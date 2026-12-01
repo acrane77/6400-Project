@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "node --require ./tests/register-typescript.cjs --test core/tests/auth.test.cjs features/Account/tests/accountRoutes.test.cjs features/events/tests/usecases.test.cjs tests/qr.test.cjs",
