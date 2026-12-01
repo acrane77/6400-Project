@@ -1,18 +1,22 @@
 'use client'
 import { type FormEvent, useState } from "react"
 import { useAccount } from "@/features/Account/presentation/contexts/AccountContext"
+import { getAuthErrorMessage } from "@/features/Account/presentation/util/authErrors"
 import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
+import { useRouter } from 'next/navigation'
 
 export default function LoginPage() {
 
     const { signup, isLoading } = useAccount();
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
+
+    const router = useRouter()
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
          event.preventDefault();
@@ -42,13 +46,9 @@ export default function LoginPage() {
                 return
             }
 
-            window.location.assign('/events')
+            router.replace('/events')
          } catch (submitError) {
-            setError(
-                submitError instanceof Error
-                    ? `Could not signup: ${submitError.message}`
-                    : `Could not signup. Please try again.`
-            )
+            setError(getAuthErrorMessage(submitError))
          }
     } 
 
@@ -155,7 +155,7 @@ export default function LoginPage() {
                             href="/account/login"
                             className="font-medium text-primary hover:underline"
                         >
-                            Sign in
+                            Log In
                         </Link>
                     </p>
 

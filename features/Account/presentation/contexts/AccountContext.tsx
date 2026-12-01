@@ -22,6 +22,8 @@ import APIFetch from '@/core/APIFetch'
 import type { User } from '@/features/Account/data/models/user'
 import { isRole, type Role } from '@/features/Account/data/models/roles'
 import type { Credentials, SignupDetails } from '../../data/models/Credentials'
+import { deleteUser } from 'firebase/auth'
+
 type AccountContextValue = {
   user: User | null
   isAuthenticated: boolean
@@ -67,11 +69,23 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 		setLoading(true)
 		try {
 			const result = await createUserWithEmailAndPassword(clientAuth, details.email, details.password)
-			await updateProfile(result.user, { displayName: details.username })
 			const response = await APIFetch('POST', '/api/account', { username: details.username })
-			if (!response.ok) {
-				throw new Error("Could not register account, try logging in.")
-			}
+
+            if (response.status === 409) {
+                await deleteUser(result.user)
+                throw new Error("Username is already in use.")
+            }
+
+            if (response.status === 400) {
+                await deleteUser(result.user)
+                throw new Error("Invalid username.")
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not register account, try logging in.")
+            }
+
+			await updateProfile(result.user, { displayName: details.username })
 			const account = await toAccount(result.user, true)
 			setUser(account)
 			return account

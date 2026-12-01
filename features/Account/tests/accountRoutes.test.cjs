@@ -32,7 +32,25 @@ beforeEach(() => {
   adminAuth.getUser = async (uid) => ({ uid, email: 'demo@example.com', displayName: 'demo', customClaims: {} })
   adminAuth.getUserByEmail = async (email) => ({ uid: 'user-1', email, customClaims: { role: 'PARTICIPANT' } })
   adminAuth.setCustomUserClaims = async (uid, claims) => { claimsSet.push([uid, claims]) }
-  adminDb.collection = () => ({ doc: () => ({ set: async () => {} }) })
+  const documents = new Map()
+  
+  adminDb.collection = (collection) => ({
+    doc: (id) => ({
+      path: `${collection}/${id}`,
+    }),
+  })
+  
+  adminDb.runTransaction = async (callback) => {
+    return callback({
+      get: async (ref) => ({
+        exists: documents.has(ref.path),
+        data: () => documents.get(ref.path),
+      }),
+      set: (ref, data) => {
+        documents.set(ref.path, data)
+      },
+    })
+  }
 })
 
 describe('POST /api/account', () => {
@@ -51,6 +69,19 @@ describe('POST /api/account', () => {
     adminAuth.getUser = async (uid) => ({ uid, email: 'org@example.com', customClaims: { role: 'ORGANIZER' } })
     await register('organizer-token', { username: 'org' })
     assert.deepEqual(claimsSet, [])
+  })
+  it('rejects duplicate usernames', async () => {
+    const first = await register('participant-token', {
+      username: 'demo',
+    })
+  
+    assert.equal(first.status, 200)
+  
+    const second = await register('organizer-token', {
+      username: 'demo',
+    })
+  
+    assert.equal(second.status, 409)
   })
 })
 
