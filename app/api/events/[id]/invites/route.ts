@@ -61,7 +61,7 @@ export async function POST(
   })
 
   // Generate the invitation URL
-  const inviteUrl = new URL(`/events/invite/${token}`, request.url).toString()
+  const inviteUrl = new URL(`/events/invite/${token}`, process.env.NEXT_PUBLIC_SITE_URL || request.url).toString()
 
   return Response.json({
     success: true,
