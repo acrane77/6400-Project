@@ -1,0 +1,20 @@
+runConfig:
+  maxInstances: 2   
+
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyBIuUtW0dkmo_PPUJUcPBEtJsq6Ux3Ump0
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: ece-6400-project.firebaseapp.com
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: ece-6400-project
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: ece-6400-project.firebasestorage.app
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "487993062905"
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1487993062905:web:a0e6f7b1d3587e81777928"
+  - variable: FIREBASE_CLIENT_EMAIL
+    value: firebase-adminsdk-fbsvc@ece-6400-project.iam.gserviceaccount.com
+  - variable: FIREBASE_PRIVATE_KEY
+    secret: FIREBASE_PRIVATE_KEY
