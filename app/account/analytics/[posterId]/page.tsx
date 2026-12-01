@@ -1,6 +1,11 @@
+'use client'
+
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
-import { getPosterAnalytics } from '@/features/analytics/data/sampleAnalytics'
+import { useParams } from 'next/navigation'
+import MatrixDisplay from '@/app/events/invite/qr_code/MatrixDisplay'
+import { generate } from '@/app/events/invite/qr_code/qrcode'
+import type { PosterAnalytics } from '@/features/analytics/data/models/posterAnalytics'
+import { useAnalytics } from '@/features/analytics/presentation/api/posterApi'
 import { StatTile } from '@/features/analytics/presentation/components/StatTile'
 import { ColumnChart, type Column } from '@/features/analytics/presentation/components/ColumnChart'
 import { FunnelBars } from '@/features/analytics/presentation/components/FunnelBars'
@@ -13,13 +18,16 @@ import {
   formatShortDate,
 } from '@/features/analytics/presentation/format'
 
-export default async function PosterAnalyticsPage({ params }: PageProps<'/account/analytics/[posterId]'>) {
-  const { posterId } = await params
-  const poster = await getPosterAnalytics(posterId)
-  if (!poster) notFound()
+export default function PosterAnalyticsPage() {
+  const { posterId } = useParams<{ posterId: string }>()
+  const { data: poster, error } = useAnalytics<PosterAnalytics>(`?posterId=${encodeURIComponent(posterId)}`)
+  if (error) return <p className="p-6 text-destructive">{error}</p>
+  if (!poster) return <p className="p-6">Loading analytics...</p>
+
 
   const { totals } = poster
   const scansLastWeek = poster.daily.slice(-7).reduce((sum, d) => sum + d.scans, 0)
+  const qrMatrix = generate(`${window.location.origin}${poster.tracking}`)
   const busiestHour = poster.hourly.indexOf(Math.max(...poster.hourly))
 
   const dailyColumns: Column[] = poster.daily.map((d) => ({
@@ -51,18 +59,13 @@ export default async function PosterAnalyticsPage({ params }: PageProps<'/accoun
             {poster.location} · posted {formatShortDate(poster.postedOn)} ({poster.daily.length} days)
           </p>
 		</div>
-
-        {/* Placeholder until the QR generator is hooked up. */}
-        <div className="flex w-40 flex-col items-center gap-2 text-center">
-          <div className="flex size-32 items-center justify-center rounded-lg border-2 border-dashed border-border text-xs text-muted-foreground">
-            QR code
-            <br />
-            coming soon
-          </div>
-          <code className="break-all text-xs text-muted-foreground">{poster.tracking}</code>
+		<div className="flex w-40 flex-col items-center gap-2 text-center">
+		  <div className="size-32 overflow-hidden rounded-lg">
+		    {qrMatrix && <MatrixDisplay matrix={qrMatrix} border={4} />}
+		  </div>
+		  <code className="break-all text-xs text-muted-foreground">{poster.tracking}</code>
         </div>
-      </div>
-
+	  </div>
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatTile label="Total scans" value={formatCount(totals.scans)} hint={`${formatCount(scansLastWeek)} in the last 7 days`} />
         <StatTile
