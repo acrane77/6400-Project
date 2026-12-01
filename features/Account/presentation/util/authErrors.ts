@@ -1,6 +1,10 @@
 import { FirebaseError } from "firebase/app"
 
 export function getAuthErrorMessage(error: unknown): string {
+    if(error instanceof Error && (error.message === "Username is already in use." || error.message === "Invalid username.")) {
+        return error.message
+    }
+
     if (!(error instanceof FirebaseError)) {
         return "Something went wrong. Please try again."
     }
