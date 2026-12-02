@@ -10,7 +10,7 @@ const UUID = /^[0-9a-f-]{36}$/
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ code: string }> }): Promise<Response> {
 	const { code } = await params
-	const fallback = () => NextResponse.redirect(new URL('/events', request.url))
+	const fallback = () => NextResponse.redirect(new URL('/events', process.env.NEXT_PUBLIC_SITE_URL || request.url))
 
 	if (!FIRESTORE_ID.test(code)) return fallback()
 
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     console.error('Failed to record poster scan:', error)
 	}
 
-	const response = NextResponse.redirect(new URL(`/events/${eventId}`, request.url))
+	const response = NextResponse.redirect(new URL(`/events/${eventId}`, process.env.NEXT_PUBLIC_SITE_URL || request.url))
 	response.headers.set('Cache-Control', 'no-store')
 
 	const cookieOptions = {

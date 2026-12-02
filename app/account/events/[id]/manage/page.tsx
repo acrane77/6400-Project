@@ -25,7 +25,7 @@ export default function ManageEventPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  const matrix = useMemo(() => {
+  const matrix = useMemo<number[][] | null>(() => {
     if (!inviteUrl) return null
     try {
       return generate(inviteUrl)
@@ -62,6 +62,52 @@ export default function ManageEventPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function downloadQR() {
+    if (!matrix) return
+
+    const border = 2
+    const cell = 10    
+    const modules = matrix.length + border * 2
+    const px = modules * cell
+
+    const canvas = document.createElement('canvas')
+    canvas.width = px
+    canvas.height = px
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      setError('Could not create image.')
+      return
+    }
+
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, px, px)
+
+    ctx.fillStyle = 'black'
+    for (let r = 0; r < matrix.length; r++) {
+      for (let c = 0; c < matrix[r].length; c++) {
+        if (matrix[r][c] !== 0) {
+          ctx.fillRect((c + border) * cell, (r + border) * cell, cell, cell)
+        }
+      }
+    }
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        setError('Could not create image.')
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `event-${id}-${role.toLowerCase()}-invite-qr.png`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    }, 'image/png')
   }
 
   async function copyInvite() {
@@ -148,6 +194,14 @@ export default function ManageEventPage() {
                   <MatrixDisplay matrix={matrix} border={4} />
                 </div>
               )}
+
+              <Button
+                onClick={downloadQR}
+                variant="secondary"
+                className="h-11 rounded-none text-base"
+              >
+                Download QR Code
+              </Button>
 
               <Label htmlFor="invite-link" className="text-sm">
                 Invitation Link
