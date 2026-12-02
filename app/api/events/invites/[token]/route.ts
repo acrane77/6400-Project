@@ -70,9 +70,29 @@ export async function GET(
     body: {
       eventId: invite.eventId,
       title: eventDoc.get('title'),
-      role: invite.role
+      role: invite.role,
+      eventDate: toIsoString(eventDoc.get('eventDate')),
+      description: eventDoc.get('description') ?? '',
+      locationDetails: eventDoc.get('locationDetails') ?? null,
+      room: eventDoc.get('room') ?? null,
+      address: eventDoc.get('address') ?? null,
+      atMun: eventDoc.get('atMun') ?? null
     }
   }, {
     headers: { 'Cache-Control': 'no-store' }
   })
+}
+
+function toIsoString(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (typeof value === 'number') return new Date(value).toISOString()
+  if (
+    value &&
+    typeof value === 'object' &&
+    'toDate' in value &&
+    typeof (value as { toDate: unknown }).toDate === 'function'
+  ) {
+    return (value as { toDate: () => Date }).toDate().toISOString()
+  }
+  return ''
 }
