@@ -6,6 +6,7 @@ import Link from 'next/link'
 import APIFetch from '@/core/APIFetch'
 import { useAccount } from '@/features/Account/presentation/contexts/AccountContext'
 import type { PublicEvent } from '@/features/events/data/models/publicEvent'
+import { buildGoogleCalendarUrl } from '@/features/events/Calendar/helper'
 
 export default function PublicEventPage() {
     const { id } = useParams<{ id: string }>()
@@ -73,10 +74,17 @@ export default function PublicEventPage() {
     }
 
     const date = new Date(event.eventDate)
-    const location = [event.locationDetails, event.room, event.address, event.atMun ? 'Memorial University' : null]
+	const location = [event.locationDetails, event.room, event.address, event.atMun ? 'Memorial University' : null]
         .filter(Boolean)
         .join(' · ')
-    const returnPath = encodeURIComponent(`/events/${event.id}`)
+	const calendarUrl = buildGoogleCalendarUrl({
+		title: event.title,
+		eventDate: event.eventDate,
+		description: event.description,
+		location,
+	})
+
+	const returnPath = encodeURIComponent(`/events/${event.id}`)
     const isFull = event.spotsLeft === 0
 
     return (
@@ -102,7 +110,19 @@ export default function PublicEventPage() {
 
             <section className="rounded-xl border border-zinc-200 p-6 dark:border-zinc-700">
                 {signedUp ? (
-                    <p className="text-green-500">You&apos;re signed up! See you there.</p>
+                    <div className="flex flex-col gap-3">
+                        <p className="text-green-500">You&apos;re signed up! See you there.</p>
+                        {calendarUrl && (
+                            <a
+                                href={calendarUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="self-start rounded-lg bg-blue-600 px-6 py-2 font-semibold text-white hover:bg-blue-700"
+                            >
+                                Add to Google Calendar
+                            </a>
+                        )}
+                    </div>
                 ) : isAuthLoading ? (
                     <p className="text-zinc-500">Checking your account...</p>
                 ) : !user ? (
