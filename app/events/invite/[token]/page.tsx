@@ -142,7 +142,7 @@ export default function InvitationPage() {
                     href={calendarUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-lg border px-6 py-2"
+                    className="rounded-lg bg-blue-600 px-6 py-2 text-white"
                   >
                     Add to Google Calendar
                   </a>
