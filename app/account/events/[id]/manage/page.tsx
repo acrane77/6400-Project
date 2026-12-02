@@ -25,7 +25,7 @@ export default function ManageEventPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  const matrix = useMemo(() => {
+  const matrix = useMemo<number[][] | null>(() => {
     if (!inviteUrl) return null
     try {
       return generate(inviteUrl)
