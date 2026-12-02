@@ -5,11 +5,18 @@ import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAccount } from '@/features/Account/presentation/contexts/AccountContext'
 import APIFetch from '@/core/APIFetch'
+import { buildGoogleCalendarUrl, buildLocation } from '@/features/events/Calendar/helper'
 
 type Invitation = {
   eventId: string
   title: string
   role: 'ORGANIZER' | 'VOLUNTEER' | 'PARTICIPANT'
+  eventDate: string
+  description?: string
+  locationDetails?: string | null
+  room?: string | null
+  address?: string | null
+  atMun?: boolean | null
 }
 
 export default function InvitationPage() {
@@ -94,6 +101,13 @@ export default function InvitationPage() {
     return <p className="p-6">Loading invitation...</p>
   }
 
+  const calendarUrl = invitation ? buildGoogleCalendarUrl({
+      title: invitation.title,
+      eventDate: invitation.eventDate,
+      description: invitation.description,
+      location: buildLocation(invitation),
+    }) : null
+
   return (
     <main className="mx-auto flex max-w-lg flex-col items-center gap-6 p-10">
 
@@ -122,12 +136,25 @@ export default function InvitationPage() {
                 Invitation accepted successfully!
               </p>
 
-              <Link
-                href="/events"
-                className="rounded-lg bg-blue-600 px-6 py-2 text-white"
-              >
-                View Events
-              </Link>
+              <div className="flex gap-4">
+                {calendarUrl && (
+                  <a
+                    href={calendarUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg border px-6 py-2"
+                  >
+                    Add to Google Calendar
+                  </a>
+                )}
+
+                <Link
+                  href="/events"
+                  className="rounded-lg bg-blue-600 px-6 py-2 text-white"
+                >
+                  View Events
+                </Link>
+              </div>
             </>
           ) : !user ? (
             <>

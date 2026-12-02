@@ -206,8 +206,6 @@ export default function ManageEventPage() {
               <Label htmlFor="invite-link" className="text-sm">
                 Invitation Link
               </Label>
-                Invitation Link
-              </Label>
 
               <Input
                 id="invite-link"
